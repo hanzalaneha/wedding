@@ -27,7 +27,8 @@ body.locked{overflow:hidden;height:100svh}
 .env{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:inherit;transition:opacity .9s ease}
 .env.gone{opacity:0;pointer-events:none}
 .ecard{--w:min(100vw,640px,72svh);width:var(--w);height:100svh;display:grid;place-items:center;text-align:center;padding:0 calc(var(--w)*.2543) 0 calc(var(--w)*.2457);box-shadow:0 20px 50px #4a3c2e22}
-.ein{width:100%;display:grid;gap:10px;justify-items:center;animation:rise 1.4s ease .2s both}
+.ein{width:100%;display:grid;gap:10px;justify-items:center;opacity:0}
+.ein.show{opacity:1;animation:rise 1.2s ease both}
 .ein .small{white-space:nowrap;font:500 10.5px/1.6 "Cormorant Garamond",serif;letter-spacing:.13em;text-transform:uppercase;color:var(--soft)}
 .ein .who{width:100%;padding:0;text-wrap:balance;font:400 clamp(28px,7.4vw,44px)/1.2 "Pinyon Script","Snell Roundhand",cursive;color:#5a5147;min-height:1.15em;transition:opacity .6s}
 .ein .from{font:italic 400 19px/1.4 "Cormorant Garamond",serif;color:var(--soft)}
@@ -77,6 +78,16 @@ body.locked{overflow:hidden;height:100svh}
     if(Math.abs(off)>0.3)el.style.transform='translateX('+(-off).toFixed(2)+'px)';
   }
   window.fitOpeningName=fit;
+  // Show the whole opening text at once, after the name and fonts are ready
+  var shown=false;
+  window.revealOpening=function(){
+    if(shown)return; shown=true;
+    var ein=document.querySelector('.ein');
+    var go2=function(){ fit(); requestAnimationFrame(function(){ ein.classList.add('show'); }); };
+    if(document.fonts&&document.fonts.ready){ Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1500);})]).then(go2,go2); } else go2();
+  };
+  // Safety net: never leave the page empty for long
+  setTimeout(function(){ if(!shown){ var sm=document.querySelector('.ein .small'); if(sm&&!el.textContent.trim()) sm.textContent='A special invitation'; window.revealOpening(); } }, 8000);
   if(document.fonts&&document.fonts.load){document.fonts.load('400 40px "Pinyon Script"').then(fit,fit);document.fonts.ready.then(fit);}
   window.addEventListener('resize',fit);
 })();
@@ -296,6 +307,7 @@ details p{margin:0 0 16px;color:var(--soft)}
   const word = n => n === 1 ? 'seat' : 'seats';
 
   const showLookup = note => {
+    if (window.revealOpening) setTimeout(window.revealOpening, 0);
     $('loading').hidden = true; f.hidden = true; look.hidden = false;
     const oe = document.querySelector('.ein .small'); if (oe && !$('oName').textContent) oe.textContent = 'A special invitation';
     if (note) $('lookMsg').textContent = note;
@@ -308,6 +320,7 @@ details p{margin:0 0 16px;color:var(--soft)}
   };
 
   const showHousehold = (h, sample) => {
+    if (window.revealOpening) setTimeout(window.revealOpening, 0);
     hh = h;
     $('loading').hidden = true; look.hidden = true; $('done').hidden = true; f.hidden = false;
     $('hhName').textContent = h.name;
