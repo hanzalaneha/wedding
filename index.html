@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hanzala and Neha</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>
+(function(){
+  var host=location.hostname, live=/github\.io$/.test(host) || (/^[\w.-]+\.[a-z]{2,}$/.test(host) && !/claude\.ai|claudeusercontent|anthropic/.test(host));
+  var h=(new URLSearchParams(location.search).get('h')||'').trim();
+  if(!live||!h)return;
+  window.__inv=new Promise(function(ok,no){
+    var cb='__early'+Date.now(), s=document.createElement('script'), t=setTimeout(function(){no(new Error('timeout'));},25000);
+    window[cb]=function(d){clearTimeout(t); d&&d.ok?ok(d):no(new Error('failed'));};
+    s.onerror=function(){clearTimeout(t); no(new Error('network'));};
+    s.src='https://script.google.com/macros/s/AKfycby_atmC7LtTBna5KkGMrvhPR-FCDys20mxSaXRjvl3eh2Mse1oKvOH9q7MH8m1MXRYDrA/exec?api=get&h='+encodeURIComponent(h)+'&cb='+cb;
+    document.head.appendChild(s);
+  });
+  window.__inv.catch(function(){});
+})();
+</script>
 <meta name="description" content="You are warmly invited. Saturday 30 January 2027, Ragley Hall.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hanzala &amp; Neha">
@@ -94,7 +111,7 @@ body.locked{overflow:hidden;height:100svh}
     if(shown)return; shown=true;
     var ein=document.querySelector('.ein');
     var go2=function(){ fit(); requestAnimationFrame(function(){ ein.classList.add('show'); }); };
-    if(document.fonts&&document.fonts.ready){ Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1500);})]).then(go2,go2); } else go2();
+    if(document.fonts&&document.fonts.ready){ Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,600);})]).then(go2,go2); } else go2();
   };
   // Safety net: never leave the page empty for long
   setTimeout(function(){ if(!shown){ var sm=document.querySelector('.ein .small'); if(sm&&!el.textContent.trim()) sm.textContent='A special invitation'; window.revealOpening(); } }, 8000);
@@ -384,7 +401,7 @@ details p{margin:0 0 16px;color:var(--soft)}
 
   if (live) {
     if (!code) showLookup();
-    else api({ api: 'get', h: code })
+    else (window.__inv || api({ api: 'get', h: code }))
       .then(d => d.inv ? showHousehold(d.inv) : showLookup())
       .catch(() => showLookup('Sorry, we could not load your invitation just now. Please refresh the page, or contact Hanzala or Neha.'));
   } else {
